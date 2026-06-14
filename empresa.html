@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizizz - Agro Forte, Futuro Sustentável</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- DESIGN SISTEMA DE CORES E VARIÁVEIS --- */
+        :root {
+            --primary-dark: #0e451d;
+            --primary-medium: #31944c;
+            --primary-light: #86ba94;
+            --white: #ffffff;
+            --error-color: #e74c3c;
+            --success-color: #2ecc71;
+            --vibrant-yellow: #f1c40f;
+            --shadow-preset: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            /* Fundo com Imagem Ambiental de Alta Qualidade + Filtro Escuro da paleta para contraste */
+            background: linear-gradient(135px, rgba(14, 69, 29, 0.9), rgba(49, 148, 76, 0.75)), 
+                        url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 120px; /* Espaço para o cabeçalho fixo */
+        }
+
+        /* --- CABEÇALHO FIXO CONSTANTE --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--primary-dark);
+            border-bottom: 4px solid var(--primary-light);
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            z-index: 1000;
+        }
+
+        header h1 {
+            color: var(--white);
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header h1 span {
+            color: var(--primary-light);
+            display: inline-block;
+            margin-left: 5px;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* --- CONTAINER DO QUIZ (VISUAL INTERATIVO/GAMEFICADO) --- */
+        .main-container {
+            background: var(--white);
+            width: 90%;
+            max-width: 750px;
+            margin: 40px auto;
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: var(--shadow-preset);
+            border: 4px solid var(--primary-medium);
+            position: relative;
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        /* --- SCOREBOARD FIXO DO QUIZ (CANTO SUPERIOR DIREITO) --- */
+        .score-hud {
+            position: absolute;
+            top: -20px;
+            right: 25px;
+            background: var(--vibrant-yellow);
+            color: var(--primary-dark);
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: 3px solid var(--primary-dark);
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- TELAS DINÂMICAS --- */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tela Inicial */
+        .welcome-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .welcome-box h2 {
+            font-size: 2rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .welcome-box p {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* --- BOTÕES GAMEFICADOS (Efeito 3D ao clicar) --- */
+        .btn-action {
+            background: var(--primary-medium);
+            color: var(--white);
+            border: none;
+            padding: 16px 38px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--primary-dark);
+            transition: all 0.1s ease;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .btn-action:hover {
+            background: #27793e;
+        }
+
+        .btn-action:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--primary-dark);
+        }
+
+        /* Elementos da Questão */
+        .progress-bar-wrap {
+            background: #e0e0e0;
+            height: 12px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: 1px solid #ccc;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90px, var(--primary-light), var(--primary-medium));
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        .tracker-text {
+            font-size: 0.95rem;
+            color: var(--primary-medium);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .question-title {
+            font-size: 1.35rem;
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        /* Lista de Alternativas */
+        .options-grid {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-card {
+            background: #f9f9f9;
+            border: 3px solid #e0e0e0;
+            padding: 16px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary-light);
+            background: #f0f7f2;
+            transform: translateX(5px);
+        }
+
+        .option-card strong {
+            background: var(--primary-dark);
+            color: var(--white);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        /* Classes de Validação */
+        .option-card.correct-pick {
+            background: #e8f8f0;
+            border-color: var(--success-color);
+            color: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.2);
+        }
+        .option-card.correct-pick strong {
+            background: var(--success-color);
+        }
+
+        .option-card.wrong-pick {
+            background: #fdedec;
+            border-color: var(--error-color);
+            color: var(--error-color);
+            animation: shake 0.3s ease;
+        }
+        .option-card.wrong-pick strong {
+            background: var(--error-color);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* --- CARD DE FEEDBACK DINÂMICO (POPUP DE ERRO) --- */
+        .feedback-popup {
+            background: #fff9e6;
+            border: 3px solid var(--vibrant-yellow);
+            border-left: 10px solid var(--vibrant-yellow);
+            padding: 18px 22px;
+            border-radius: 14px;
+            margin-top: 25px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-popup h4 {
+            color: #b78a00;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-popup p {
+            color: #665522;
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        /* --- TELA DO RELATÓRIO DE DESEMPENHO --- */
+        .results-box h2 {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+        }
+
+        .final-score-banner {
+            text-align: center;
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            border: 3px solid var(--vibrant-yellow);
+        }
+
+        .final-score-banner span {
+            color: var(--vibrant-yellow);
+            font-size: 1.8rem;
+            display: block;
+            font-weight: 800;
+        }
+
+        .scrollable-report {
+            max-height: 320px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 10px;
+            background: #fafafa;
+            margin-bottom: 25px;
+        }
+
+        .report-row {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2e2e2;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .report-row:last-child {
+            border-bottom: none;
+        }
+
+        .score-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .pill-high { background: #e8f8f0; color: var(--success-color); }
+        .pill-mid { background: #fff9e6; color: #b78a00; }
+        .pill-low { background: #fdedec; color: var(--error-color); }
+
+        /* Custom Scrollbar */
+        .scrollable-report::-webkit-scrollbar { width: 8px; }
+        .scrollable-report::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 4px; }
+
+        /* --- RODAPÉ ACADÊMICO FORMATADO --- */
+        footer {
+            width: 100%;
+            background: rgba(14, 69, 29, 0.95);
+            color: var(--white);
+            padding: 25px 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 4px solid var(--primary-medium);
+            margin-top: auto;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .footer-content p {
+            margin-bottom: 6px;
+        }
+
+        .footer-content strong {
+            color: var(--primary-light);
+        }
+
+        .footer-content .institution {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-content .address {
+            font-size: 0.8rem;
+            color: #bbccbe;
+            margin-top: 8px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Agro forte, futuro sustentável <span>• Equilíbrio entre produção e meio ambiente</span></h1>
+    </header>
+
+    <main class="main-container">
+        <div id="hud" class="score-hud">Pontos: <span id="hud-score">0.0</span></div>
+
+        <div id="screen-start" class="screen active">
+            <div class="welcome-box">
+                <h2>Seja bem-vindo ao Quizizz Interativo!</h2>
+                <p>Teste as suas habilidades e compreenda a importância da união e balanço sustentável entre a produção do agronegócio e a conservação ecológica do nosso planeta.</p>
+                <button class="btn-action" onclick="initQuiz()">Iniciar o Quizizz</button>
+            </div>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <div class="progress-bar-wrap">
+                <div id="progress" class="progress-bar-fill"></div>
+            </div>
+            <div id="tracker" class="tracker-text">Pergunta 1 de 25</div>
+            <div id="question" class="question-title">Carregando pergunta...</div>
+            
+            <ul class="options-grid" id="options-container">
+                </ul>
+
+            <div id="feedback-box" class="feedback-popup">
+                <h4>💡 Dica de Reflexão:</h4>
+                <p id="feedback-msg">Aviso reflexivo aqui.</p>
+            </div>
+
+            <div style="text-align: right; margin-top: 25px;">
+                <button id="btn-next" class="btn-action" style="display: none; padding: 12px 30px; font-size: 1.1rem;" onclick="advanceQuestion()">Avançar ➜</button>
+            </div>
+        </div>
+
+        <div id="screen-results" class="screen">
+            <div class="results-box">
+                <h2>📊 Relatório de Desempenho</h2>
+                <div class="final-score-banner">
+                    Pontuação Total Obtida:
+                    <span id="final-score">0.0 Pontos</span>
+                </div>
+                
+                <h3 style="font-size: 1.05rem; margin-bottom: 10px; color: var(--primary-dark);">Resumo analítico por item:</h3>
+                <div class="scrollable-report" id="report-container">
+                    </div>
+
+                <div style="text-align: center;">
+                    <button class="btn-action" onclick="resetQuiz()">Jogar Novamente</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p class="institution">Colégio Estadual Antônio Tortato</p>
+            <p>Projeto desenvolvido pelo estudante: <strong>GABRIEL BALBINO DE OLIVEIRA</strong></p>
+            <p>Orientado pelo Professor: <strong>RENAN DE ALMEIDA BOREGO</strong></p>
+            <p class="address">Endereço: Rua Mário Xavier de Souza, 1605 - Centro, Paranacity - PR, CEP: 87660-000</p>
+        </div>
+    </footer>
+
+    <script>
+        // Array completo estruturado contendo dados, alternativas, respostas (0=A, 1=B, 2=C, 3=D) e feedbacks
+        const database = [
+            { q: "O principal objetivo da agricultura sustentável é:", o: ["Produzir alimentos sem preocupação ambiental.", "Produzir alimentos preservando os recursos naturais.", "Reduzir a quantidade de alimentos produzidos.", "Substituir completamente a tecnologia no campo."], a: 1, f: "Reflita sobre a necessidade de atender às demandas atuais sem comprometer os recursos que serão necessários no futuro." },
+            { q: "Qual prática ajuda a reduzir a erosão do solo?", o: ["Queimadas frequentes.", "Desmatamento.", "Plantio direto.", "Retirada da cobertura vegetal."], a: 2, f: "Pense em técnicas que mantêm o solo protegido da ação da chuva e do vento." },
+            { q: "As matas ciliares têm como função principal:", o: ["Aumentar a área de cultivo.", "Proteger rios e nascentes.", "Facilitar o desmatamento.", "Impedir o crescimento de plantas."], a: 1, f: "Considere a relação entre a vegetação próxima aos cursos d'água e a conservação dos recursos hídricos." },
+            { q: "O uso racional da água na agricultura contribui para:", o: ["O desperdício de recursos.", "A preservação dos recursos hídricos.", "O aumento da poluição.", "A redução da produtividade."], a: 1, f: "Pense na importância da água para as atividades humanas e para os ecossistemas." },
+            { q: "O que é rotação de culturas?", o: ["Plantar a mesma espécie por vários anos.", "Alternar diferentes culturas em uma área.", "Trocar máquinas agrícolas.", "Irrigar em horários diferentes."], a: 1, f: "Reflita sobre práticas que ajudam a manter a fertilidade do solo e controlar pragas naturalmente." },
+            { q: "O uso de tecnologias no campo pode:", o: ["Aumentar o desperdício.", "Melhorar a eficiência da produção.", "Eliminar o planejamento agrícola.", "Prejudicar o monitoramento das lavouras."], a: 1, f: "Pense em como ferramentas modernas auxiliam na tomada de decisões e no uso dos recursos." },
+            { q: "O desmatamento excessivo pode causar:", o: ["Aumento da biodiversidade.", "Recuperação dos ecossistemas.", "Desequilíbrio ambiental.", "Melhoria da qualidade do solo."], a: 2, f: "Analise os impactos da retirada da vegetação sobre os seres vivos e o ambiente." },
+            { q: "A integração entre produção agrícola e preservação ambiental busca:", o: ["Equilíbrio entre desenvolvimento e conservação.", "Impedir a produção agrícola.", "Acabar com o uso da tecnologia.", "Aumentar o desperdício de recursos."], a: 0, f: "Considere que crescimento econômico e proteção ambiental podem caminhar juntos." },
+            { q: "Qual é uma fonte de energia renovável?", o: ["Petróleo.", "Carvão mineral.", "Energia solar.", "Gás natural."], a: 2, f: "Procure a alternativa que utiliza uma fonte que se renova naturalmente." },
+            { q: "A agricultura de precisão tem como objetivo:", o: ["Utilizar recursos de forma mais eficiente.", "Aumentar o desperdício de insumos.", "Eliminar o uso de informações.", "Reduzir a produtividade."], a: 0, f: "Pense em práticas que utilizam dados e tecnologia para melhorar os resultados." },
+            { q: "A compostagem é uma forma de:", o: ["Produzir combustível fóssil.", "Reaproveitar resíduos orgânicos.", "Aumentar a poluição.", "Descartar resíduos em rios."], a: 1, f: "Reflita sobre maneiras de transformar restos orgânicos em algo útil para o solo." },
+            { q: "A biodiversidade é importante para a agricultura porque:", o: ["Favorece o equilíbrio ecológico.", "Aumenta a erosão.", "Reduz a fertilidade do solo.", "Elimina polinizadores."], a: 0, f: "Pense na contribuição dos diferentes seres vivos para o funcionamento dos ecossistemas." },
+            { q: "O assoreamento dos rios ocorre principalmente devido:", o: ["À proteção das margens.", "Ao acúmulo de sedimentos.", "À preservação das matas ciliares.", "À infiltração da água no solo."], a: 1, f: "Considere o que acontece quando partículas de solo são carregadas para os rios." },
+            { q: "A reciclagem contribui para:", o: ["O aumento dos resíduos.", "A redução do reaproveitamento.", "A diminuição da pressão sobre os recursos naturais.", "O desperdício de materiais."], a: 2, f: "Pense no destino dos materiais quando são utilizados novamente em novos processos." },
+            { q: "A conservação do solo é importante porque:", o: ["Evita a perda de nutrientes.", "Aumenta a desertificação.", "Impede o crescimento das plantas.", "Elimina a matéria orgânica."], a: 0, f: "Reflita sobre os elementos necessários para que as plantas se desenvolvam adequadamente." },
+            { q: "O efeito estufa é um fenômeno:", o: ["Exclusivamente causado pelo ser humano.", "Natural e importante para a vida na Terra.", "Inexistente no planeta.", "Que impede a existência de água líquida."], a: 1, f: "Pense na função desse fenômeno para a manutenção da temperatura do planeta." },
+            { q: "A recuperação de áreas degradadas busca:", o: ["Restaurar as condições ambientais.", "Aumentar a degradação.", "Intensificar a erosão.", "Eliminar a vegetação."], a: 0, f: "Considere ações que procuram devolver ao ambiente características perdidas." },
+            { q: "O uso excessivo de agrotóxicos pode:", o: ["Não causar impactos ambientais.", "Gerar contaminação do ambiente.", "Melhorar a qualidade da água.", "Aumentar a biodiversidade."], a: 1, f: "Pense nas consequências do uso inadequado de substâncias químicas no campo." },
+            { q: "Qual prática favorece a infiltração da água no solo?", o: ["Compactação intensa do terreno.", "Remoção da vegetação.", "Conservação da cobertura vegetal.", "Queimadas constantes."], a: 2, f: "Reflita sobre como a presença de plantas influencia o comportamento da água no solo." },
+            { q: "O desenvolvimento sustentável busca:", o: ["Crescimento econômico sem limites ambientais.", "Equilibrar aspectos econômicos, sociais e ambientais.", "Priorizar apenas a economia.", "Priorizar apenas o meio ambiente."], a: 1, f: "Pense em um modelo de desenvolvimento que considere diferentes necessidades da sociedade." },
+            { q: "Os polinizadores são importantes porque:", o: ["Auxiliam na reprodução de muitas plantas.", "Prejudicam a agricultura.", "Eliminam a biodiversidade.", "Aumentam a erosão."], a: 0, f: "Considere o papel de alguns animais na formação de frutos e sementes." },
+            { q: "A preservação das nascentes contribui para:", o: ["A redução da disponibilidade de água.", "A manutenção dos recursos hídricos.", "O aumento da poluição.", "A destruição dos ecossistemas."], a: 1, f: "Pense na importância das áreas onde os cursos d'água se originam." },
+            { q: "A agrofloresta caracteriza-se por:", o: ["Integrar árvores e cultivos agrícolas.", "Utilizar apenas monoculturas.", "Eliminar a vegetação nativa.", "Impedir a biodiversidade."], a: 0, f: "Reflita sobre sistemas produtivos que combinam diferentes tipos de vegetação em uma mesma área." },
+            { q: "O consumo consciente de produtos agrícolas significa:", o: ["Comprar sem considerar a origem dos produtos.", "Fazer escolhas responsáveis e sustentáveis.", "Aumentar o desperdício de alimentos.", "Consumir apenas produtos importados."], a: 1, f: "Pense no impacto que as escolhas dos consumidores podem ter sobre a produção e o meio ambiente." },
+            { q: "O tema 'Agro forte, futuro sustentável' destaca que:", o: ["Produção e meio ambiente são incompatíveis.", "O desenvolvimento rural depende do equilíbrio entre produção e conservação.", "Apenas a produção agrícola é importante.", "Apenas a preservação ambiental é importante."], a: 1, f: "Reflita sobre a ideia central de conciliar produtividade, qualidade de vida e preservação dos recursos naturais." }
+        ];
+
+        // Variáveis globais de controle
+        let indexAtual = 0;
+        let pontuacaoGlobal = 0.0;
+        let tentativasNaQuestao = 0;
+        let historicoPartida = [];
+
+        // Conexão com os Nodes do DOM
+        const telaStart = document.getElementById('screen-start');
+        const telaGame = document.getElementById('screen-game');
+        const telaResults = document.getElementById('screen-results');
+        const hudPlacar = document.getElementById('hud');
+        const valorHudPlacar = document.getElementById('hud-score');
+        const barraProgresso = document.getElementById('progress');
+        const textoRastreador = document.getElementById('tracker');
+        const tituloQuestao = document.getElementById('question');
+        const boxOpcoes = document.getElementById('options-container');
+        const cardFeedback = document.getElementById('feedback-box');
+        const msgFeedback = document.getElementById('feedback-msg');
+        const botaoProxima = document.getElementById('btn-next');
+
+        // --- SISTEMA GERADOR DE ÁUDIO SINTÉTICO (Web Audio API) ---
+        // Elimina dependência de arquivos de áudio externos mp3 impedindo erros
+        const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+
+        function emitirSom(tipo) {
+            try {
+                // Força ativação se o navegador suspender contexto
+                if (ctxAudio.state === 'suspended') ctxAudio.resume();
+
+                const oscilador = ctxAudio.createOscillator();
+                const ganho = ctxAudio.createGain();
+                oscilador.connect(ganho);
+                ganho.connect(ctxAudio.destination);
+
+                if (tipo === 'sucesso') {
+                    // Som agudo ascendente duplo (Estilo Retro Coin)
+                    oscilador.type = 'sine';
+                    oscilador.frequency.setValueAtTime(587.33, ctxAudio.currentTime); // Ré
+                    oscilador.frequency.setValueAtTime(880, ctxAudio.currentTime + 0.1); // Lá
+                    ganho.gain.setValueAtTime(0.3, ctxAudio.currentTime);
+                    ganho.gain.exponentialRampToValueAtTime(0.01, ctxAudio.currentTime + 0.35);
+                    oscilador.start();
+                    oscilador.stop(ctxAudio.currentTime + 0.35);
+                } else if (tipo === 'falha') {
+                    // Som grave descendente áspero (Estilo Buzzer/Erro)
+                    oscilador.type = 'sawtooth';
+                    oscilador.frequency.setValueAtTime(180, ctxAudio.currentTime);
+                    oscilador.frequency.linearRampToValueAtTime(90, ctxAudio.currentTime + 0.25);
+                    ganho.gain.setValueAtTime(0.2, ctxAudio.currentTime);
+                    ganho.gain.linearRampToValueAtTime(0.01, ctxAudio.currentTime + 0.25);
+                    oscilador.start();
+                    oscilador.stop(ctxAudio.currentTime + 0.25);
+                }
+            } catch (erro) {
+                console.log("AudioContext bloqueado ou incompatível:", erro);
+            }
+        }
+
+        // --- NAVEGAÇÃO ENTRE TELAS ---
+        function abrirTela(id) {
+            [telaStart, telaGame, telaResults].forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // --- FLUXO DO JOGO ---
+        function initQuiz() {
+            indexAtual = 0;
+            pontuacaoGlobal = 0.0;
+            historicoPartida = [];
+            valorHudPlacar.innerText = "0.0";
+            hudPlacar.style.display = "block";
+            abrirTela('screen-game');
+            renderizarQuestao();
+        }
+
+        function renderizarQuestao() {
+            tentativasNaQuestao = 0;
+            cardFeedback.style.display = "none";
+            botaoProxima.style.display = "none";
+            
+            const dadosItem = database[indexAtual];
+            
+            // Controle visual de preenchimento da barra de progresso
+            const percentual = (indexAtual / database.length) * 100;
+            barraProgresso.style.width = `${percentual}%`;
+            
+            textoRastreador.innerText = `Pergunta ${indexAtual + 1} de ${database.length}`;
+            tituloQuestao.innerText = dadosItem.q;
+            
+            // Limpa e reconstrói as alternativas
+            boxOpcoes.innerHTML = "";
+            dadosItem.o.forEach((opcaoTexto, idOpcao) => {
+                const elementoLi = document.createElement('li');
+                elementoLi.className = "option-card";
+                elementoLi.innerHTML = `<strong>${String.fromCharCode(65 + idOpcao)}</strong> ${opcaoTexto}`;
+                elementoLi.onclick = () => interceptarResposta(idOpcao, elementoLi);
+                boxOpcoes.appendChild(elementoLi);
+            });
+        }
+
+        function interceptarResposta(escolhaUsuario, nodeElemento) {
+            const dadosItem = database[indexAtual];
+            
+            // Se o botão avançar está ativo, significa que a pessoa já acertou e o item está travado
+            if (botaoProxima.style.display === "block") return;
+            
+            tentativasNaQuestao++;
+
+            if (escolhaUsuario === dadosItem.a) {
+                // CASO ACERTE
+                emitirSom('sucesso');
+                nodeElemento.classList.add('correct-pick');
+                
+                // Cálculo de pontos conforme regras passadas
+                let pontosAdquiridos = 0;
+                if (tentativasNaQuestao === 1) pontosAdquiridos = 5.0;
+                else if (tentativasNaQuestao === 2) pontosAdquiridos = 2.5;
+                else pontosAdquiridos = 1.0;
+
+                pontuacaoGlobal += pontosAdquiridos;
+                valorHudPlacar.innerText = pontuacaoGlobal.toFixed(1);
+
+                // Armazena no relatório de erros e acertos
+                historicoPartida.push({
+                    pergunta: dadosItem.q,
+                    tentativas: tentativasNaQuestao,
+                    pontos: pontosAdquiridos
+                });
+
+                // Bloqueia cliques adicionais nas alternativas restantes
+                document.querySelectorAll('.option-card').forEach(card => card.onclick = null);
+                
+                cardFeedback.style.display = "none";
+                botaoProxima.style.display = "inline-block";
+            } else {
+                // CASO ERRE
+                emitirSom('falha');
+                nodeElemento.classList.add('wrong-pick');
+                nodeElemento.onclick = null; // Impede clicar na mesma errada múltiplas vezes
+                
+                // Exibe o Card de Feedback específico da pergunta
+                msgFeedback.innerText = dadosItem.f;
+                cardFeedback.style.display = "block";
+            }
+        }
+
+        function advanceQuestion() {
+            indexAtual++;
+            if (indexAtual < database.length) {
+                renderizarQuestao();
+            } else {
+                finalizarQuiz();
+            }
+        }
+
+        // --- CONCLUSÃO E COMPILAÇÃO DO RELATÓRIO ---
+        function finalizarQuiz() {
+            hudPlacar.style.display = "none";
+            barraProgresso.style.width = "100%";
+            abrirTela('screen-results');
+            
+            document.getElementById('final-score').innerText = `${pontuacaoGlobal.toFixed(1)} / 125.0 Pontos`;
+            
+            const containerRelatorio = document.getElementById('report-container');
+            containerRelatorio.innerHTML = "";
+
+            // Mapeia o histórico imprimindo o status de cada questão
+            historicoPartida.forEach((registro, idx) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "report-row";
+                
+                let classeEstilo = "pill-high";
+                let textoTentativas = "Acertou de primeira!";
+                
+                if (registro.tentativas === 2) {
+                    classeEstilo = "pill-mid";
+                    textoTentativas = "Acertou na 2ª tentativa";
+                } else if (registro.tentativas >= 3) {
+                    classeEstilo = "pill-low";
+                    textoTentativas = `Acertou após ${registro.tentativas} tentativas`;
+                }
+
+                itemDiv.innerHTML = `
+                    <strong>Questão ${idx + 1}: ${registro.pergunta}</strong><br>
+                    <span class="score-pill ${classeEstilo}">${textoTentativas} (+${registro.pontos.toFixed(1)} pts)</span>
+                `;
+                containerRelatorio.appendChild(itemDiv);
+            });
+        }
+
+        function resetQuiz() {
+            abrirTela('screen-start');
+        }
+    </script>
+</body>
+</html>
